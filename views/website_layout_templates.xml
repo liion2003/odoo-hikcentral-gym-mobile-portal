@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Website layout of the mobile portal. Everything is added around the existing layout;
+        the classic markup is unchanged, and every addition is rendered only when
+        website._hik_mp_layout_state() says the mobile layer is active for this request.
+        Visibility by screen width is handled by CSS (mobile_portal.scss), not by User-Agent.
+    -->
+    <template id="layout_mobile_portal" inherit_id="website.layout" name="Hik Mobile Portal: layout">
+        <xpath expr="//html" position="before">
+            <t t-set="hik_mp" t-value="website._hik_mp_layout_state(request.httprequest.path, editable, request.httprequest.cookies.get('hik_mp_app'))"/>
+        </xpath>
+
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{hik_mp['classes']}" separator=" "/>
+        </xpath>
+
+        <!-- Top bar, and the home screen on the website home page only -->
+        <xpath expr="//div[@id='wrapwrap']/main" position="before">
+            <t t-if="hik_mp['active']">
+                <div class="hik-mp-app hik-mp-topbar">
+                    <div class="hik-mp-topbar-row">
+                        <div class="hik-mp-brand">
+                            <img t-attf-src="/logo.png?company=#{website.company_id.id}" alt=""/>
+                        </div>
+                        <a t-if="hik_mp['logged']" href="/hik-mobile/account" class="hik-mp-profile" aria-label="Mon compte">
+                            <i class="fa fa-user-circle-o" aria-hidden="true"/>
+                        </a>
+                        <a t-else="" href="/web/login?redirect=/hik-mobile" class="hik-mp-profile" aria-label="Se connecter">
+                            <i class="fa fa-user-circle-o" aria-hidden="true"/>
+                        </a>
+                    </div>
+                </div>
+                <t t-if="hik_mp['home']">
+                    <t t-set="home" t-value="website._hik_mp_home_values()"/>
+                    <div class="hik-mp-app hik-mp-home-shell">
+                        <t t-call="hik_gym_mobile_portal.home_content"/>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+
+        <!-- Way back to the app from a native page, on screens where the app layout is not shown -->
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <a t-if="hik_mp['return_link']" href="/hik-mobile"
+               t-attf-class="hik-mp-return hik-mp-return-#{website.hik_mp_devices}">
+                <i class="fa fa-chevron-left" aria-hidden="true"/> Retour à mon espace
+            </a>
+        </xpath>
+
+        <!-- Bottom navigation: present on every page where the portal is active -->
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <nav t-if="hik_mp['active']" class="hik-mp-app hik-mp-tabbar" aria-label="Navigation de l'application">
+                <div class="hik-mp-tabs">
+                    <a t-foreach="hik_mp['nav']" t-as="item" t-att-href="item['url']"
+                       t-attf-class="hik-mp-tab#{' is-active' if item['active'] else ''}#{' is-center' if item['center'] else ''}"
+                       t-att-aria-current="'page' if item['active'] else None">
+                        <i t-attf-class="fa #{item['icon']}" aria-hidden="true"/>
+                        <span t-esc="item['label']"/>
+                    </a>
+                </div>
+            </nav>
+        </xpath>
+    </template>
+</odoo>

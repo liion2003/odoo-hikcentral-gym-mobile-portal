@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings of the mobile portal, per website (Website > Settings) -->
+    <record id="res_config_settings_view_form_hik_mobile_portal" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.hik.mobile.portal</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='website']" position="inside">
+                <block title="Application mobile" id="hik_mobile_portal_settings">
+                    <setting id="hik_mp_enabled"
+                             string="Portail mobile"
+                             help="Affiche une navigation d'application sur smartphone (et tablette selon le choix ci-dessous). Désactivé par défaut : le site reste inchangé tant que l'option n'est pas activée.">
+                        <field name="hik_mp_enabled"/>
+                    </setting>
+                    <setting id="hik_mp_devices"
+                             string="Appareils concernés"
+                             help="Les écrans sont choisis par leur largeur, sans détection du navigateur. Sur ordinateur, le site classique reste affiché.">
+                        <field name="hik_mp_devices" invisible="not hik_mp_enabled" required="hik_mp_enabled"/>
+                    </setting>
+                    <setting id="hik_mp_show_fitness"
+                             string="Réservations Fitness"
+                             help="Désactivez cette option si le centre donne accès à la salle sans réservation. Le portail masque alors les réservations Fitness ; les règles de réservation et les droits d'accès ne changent pas.">
+                        <field name="hik_mp_show_fitness" invisible="not hik_mp_enabled"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

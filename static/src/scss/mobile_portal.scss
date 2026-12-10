@@ -1,0 +1,546 @@
+// Hik Gym Mobile Portal
+//
+// Every rule is scoped under the hik-mp-* classes, so the classic website is untouched when the
+// portal is disabled or when the screen is outside the configured scope.
+// Colours come from the website theme palette (--o-color-1 = primary, --o-color-3 = light
+// neutral, then --primary), with neutral fallbacks only. No SCSS variable from the theme is used,
+// so this file compiles on any website.
+
+// ---------------------------------------------------------------------------
+// Visibility
+// ---------------------------------------------------------------------------
+// Layer hidden by default. The rules below switch it on with display: revert, which keeps the
+// browser's own display value for the element (block for div, nav, section, a is inline...).
+.hik-mp-app {
+    display: none;
+}
+
+// Visible on app pages (/hik-mobile...) and on pages reached from the app, at every width.
+.hik-mp-scope-all.hik-mp-on .hik-mp-app {
+    display: revert;
+}
+
+// Visible on phones (width up to 767 px) and on tablets (up to 1024 px) respectively.
+@media (max-width: 767.98px) {
+    .hik-mp-scope-phone.hik-mp-on .hik-mp-app {
+        display: revert;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hik-mp-scope-tablet.hik-mp-on .hik-mp-app {
+        display: revert;
+    }
+}
+
+// Site header and footer are replaced by the app chrome when the layer is active.
+.hik-mp-scope-all.hik-mp-on > header#top,
+.hik-mp-scope-all.hik-mp-on > footer#bottom {
+    display: none !important;
+}
+
+@media (max-width: 767.98px) {
+    .hik-mp-scope-phone.hik-mp-on > header#top,
+    .hik-mp-scope-phone.hik-mp-on > footer#bottom {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hik-mp-scope-tablet.hik-mp-on > header#top,
+    .hik-mp-scope-tablet.hik-mp-on > footer#bottom {
+        display: none !important;
+    }
+}
+
+// Website home page: the app home screen replaces the showcase content on the same breakpoints.
+.hik-mp-home.hik-mp-scope-all.hik-mp-on > main {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .hik-mp-home.hik-mp-scope-phone.hik-mp-on > main {
+        display: none;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hik-mp-home.hik-mp-scope-tablet.hik-mp-on > main {
+        display: none;
+    }
+}
+
+// Room for the fixed bottom navigation, including the iPhone safe area: no content is hidden.
+.hik-mp-scope-all.hik-mp-on > main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 767.98px) {
+    .hik-mp-scope-phone.hik-mp-on > main {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 1024px) {
+    .hik-mp-scope-tablet.hik-mp-on > main {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+// Light neutral background for the app pages
+.hik-mp-app-page,
+.hik-mp-app-page > main {
+    background-color: var(--o-color-3, #f4f5f7);
+}
+
+// ---------------------------------------------------------------------------
+// Top bar
+// ---------------------------------------------------------------------------
+.hik-mp-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.hik-mp-topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 480px;
+    min-height: 56px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+// Logo of the website: identification only (not a link). Height fixed, width follows the logo's own
+// ratio, so it is never distorted.
+.hik-mp-brand {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+
+    img {
+        height: 36px;
+        width: auto;
+        max-width: 60vw;
+        object-fit: contain;
+    }
+}
+
+.hik-mp-profile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.7rem;
+    color: var(--o-color-1, var(--primary, #0d6efd));
+    text-decoration: none;
+
+    &.hik-mp-profile-login {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+}
+
+// Way back to the app from a native page, shown only where the app layout is not (phone scope
+// below 768 px, tablet scope above 1024 px). Never shown when the layout is always on.
+.hik-mp-return {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1030;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    color: var(--o-color-1, var(--primary, #0d6efd));
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.hik-mp-return-phone {
+    @media (min-width: 768px) {
+        display: inline-flex;
+    }
+}
+
+.hik-mp-return-tablet {
+    @media (min-width: 1025px) {
+        display: inline-flex;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Bottom navigation
+// ---------------------------------------------------------------------------
+.hik-mp-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    background: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.hik-mp-tabs {
+    display: flex;
+    align-items: stretch;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.hik-mp-tab {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 62px;
+    padding: 6px 2px 8px;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    color: #5f6368;
+    text-decoration: none;
+
+    i {
+        font-size: 1.3rem;
+    }
+
+    // Active section: coloured icon and label, plus an indicator above the item
+    &.is-active {
+        color: var(--o-color-1, var(--primary, #0d6efd));
+        font-weight: 700;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 28px;
+            height: 3px;
+            margin-left: -14px;
+            border-radius: 0 0 3px 3px;
+            background: var(--o-color-1, var(--primary, #0d6efd));
+        }
+    }
+
+    // Central entry « Mon accès » : raised round button for quick access to the QR code
+    &.is-center {
+        justify-content: flex-end;
+
+        i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            margin-top: -26px;
+            border-radius: 50%;
+            background: var(--o-color-1, var(--primary, #0d6efd));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            font-size: 1.4rem;
+        }
+
+        &.is-active::before {
+            display: none;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+.hik-mp-page,
+.hik-mp-section,
+.hik-mp-home-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.hik-mp-page {
+    padding-top: 8px;
+    padding-bottom: 16px;
+}
+
+.hik-mp-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 8px 0 4px;
+}
+
+.hik-mp-subtitle {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 18px 0 8px;
+}
+
+.hik-mp-muted {
+    color: #5f6368;
+    font-size: 0.9rem;
+    margin: 2px 0;
+}
+
+.hik-mp-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.hik-mp-card {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+
+.hik-mp-card-accent {
+    border-color: var(--o-color-1, var(--primary, #0d6efd));
+}
+
+.hik-mp-hero-icon {
+    display: block;
+    font-size: 2.4rem;
+    color: var(--o-color-1, var(--primary, #0d6efd));
+    margin-bottom: 6px;
+}
+
+.hik-mp-card-kicker {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5f6368;
+}
+
+.hik-mp-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 2px 0 4px;
+}
+
+.hik-mp-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    margin: 4px 0;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.hik-mp-badge-ok {
+    background: rgba(25, 135, 84, 0.12);
+    color: #146c43;
+}
+
+.hik-mp-badge-warn {
+    background: rgba(255, 193, 7, 0.2);
+    color: #7a5b00;
+}
+
+.hik-mp-badge-muted {
+    background: rgba(0, 0, 0, 0.07);
+    color: #4b5057;
+}
+
+.hik-mp-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--o-color-1, var(--primary, #0d6efd));
+    text-decoration: none;
+}
+
+.hik-mp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.hik-mp-btn-block {
+    display: flex;
+    width: 100%;
+}
+
+.hik-mp-btn-small {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+// Quick actions: two columns, large touch targets
+.hik-mp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hik-mp-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-height: 108px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    color: inherit;
+    text-decoration: none;
+
+    i {
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+        color: var(--o-color-1, var(--primary, #0d6efd));
+    }
+
+    &.hik-mp-tile-accent {
+        background: var(--o-color-1, var(--primary, #0d6efd));
+        border-color: transparent;
+        color: #fff;
+
+        i {
+            color: #fff;
+        }
+
+        .hik-mp-tile-desc {
+            color: rgba(255, 255, 255, 0.85);
+        }
+    }
+}
+
+.hik-mp-tile-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.hik-mp-tile-desc {
+    font-size: 0.78rem;
+    color: #5f6368;
+}
+
+// Lists of rows (menus, subscriptions, sessions)
+.hik-mp-list {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.hik-mp-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    color: inherit;
+    text-decoration: none;
+
+    > i:first-child {
+        width: 22px;
+        text-align: center;
+        color: var(--o-color-1, var(--primary, #0d6efd));
+    }
+
+    > span {
+        flex: 1 1 auto;
+    }
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &.hik-mp-row-danger {
+        color: #b02a37;
+
+        > i:first-child {
+            color: #b02a37;
+        }
+    }
+
+    &.hik-mp-row-card {
+        margin-top: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    &.hik-mp-row-info,
+    &.hik-mp-row-session {
+        justify-content: space-between;
+    }
+}
+
+.hik-mp-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hik-mp-row-title {
+    font-weight: 600;
+}
+
+.hik-mp-chev {
+    color: #9aa0a6;
+    font-size: 0.85rem;
+}
+
+// Segmented control (Fitness / Cours, À venir / Passées)
+.hik-mp-segments {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 8px 0 12px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.hik-mp-seg {
+    flex: 1 1 0;
+    min-height: 40px;
+    line-height: 40px;
+    text-align: center;
+    border-radius: 10px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+
+    &.is-active {
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        color: var(--o-color-1, var(--primary, #0d6efd));
+    }
+}
+
+// No horizontal overflow on narrow screens: long words wrap, images scale down.
+// Only images get max-width: 100%, so the 480 px column of the app stays intact.
+.hik-mp-app {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+
+    img {
+        max-width: 100%;
+    }
+}

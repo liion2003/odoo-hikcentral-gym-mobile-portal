@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Presentation only. Every figure comes from the controllers or from website._hik_mp_home_values();
+        every link points to an existing route, and sections appear only when their feature is detected.
+    -->
+
+    <!-- Accueil : en-tête, bienvenue, actions rapides, prochaine réservation, abonnement et crédits -->
+    <template id="home_content" name="Hik Mobile: home screen">
+        <section class="hik-mp-section hik-mp-hello">
+            <t t-if="home['logged']">
+                <h1 class="hik-mp-title">Bonjour<t t-if="home['first_name']">, <t t-esc="home['first_name']"/></t></h1>
+                <p class="hik-mp-muted">Que souhaitez-vous faire aujourd'hui ?</p>
+            </t>
+            <t t-else="">
+                <h1 class="hik-mp-title">Bienvenue chez <t t-esc="home['website'].name"/></h1>
+                <p class="hik-mp-muted">Réservez vos séances et retrouvez votre accès en quelques touches.</p>
+                <div class="hik-mp-actions">
+                    <a class="btn btn-primary hik-mp-btn" href="/web/login?redirect=/hik-mobile">Se connecter</a>
+                    <a t-if="home['features']['signup']" class="btn btn-outline-primary hik-mp-btn"
+                       href="/web/signup?redirect=/hik-mobile">Créer un compte</a>
+                </div>
+            </t>
+        </section>
+
+        <!-- 1. Actions rapides : deux colonnes, seules les fonctionnalités disponibles -->
+        <section class="hik-mp-section">
+            <h2 class="hik-mp-subtitle">Actions rapides</h2>
+            <div class="hik-mp-grid">
+                <a t-if="home['features']['fitness']" class="hik-mp-tile" href="/appointment">
+                    <i class="fa fa-calendar-plus-o" aria-hidden="true"/>
+                    <span class="hik-mp-tile-label">Réserver le Fitness</span>
+                    <span class="hik-mp-tile-desc">Choisir un créneau</span>
+                </a>
+                <a t-if="home['features']['courses']" class="hik-mp-tile" href="/hik-mobile/book?tab=courses">
+                    <i class="fa fa-users" aria-hidden="true"/>
+                    <span class="hik-mp-tile-label">Réserver un cours</span>
+                    <span class="hik-mp-tile-desc">Prochaines séances</span>
+                </a>
+                <a t-if="home['logged'] and home['features']['access']" class="hik-mp-tile hik-mp-tile-accent" href="/hik-mobile/access">
+                    <i class="fa fa-qrcode" aria-hidden="true"/>
+                    <span class="hik-mp-tile-label">Mon accès</span>
+                    <span class="hik-mp-tile-desc">Afficher mon QR code</span>
+                </a>
+                <a t-if="home['logged'] and home['features']['reservations']" class="hik-mp-tile" href="/hik-mobile/reservations">
+                    <i class="fa fa-calendar-check-o" aria-hidden="true"/>
+                    <span class="hik-mp-tile-label">Mes séances</span>
+                    <span class="hik-mp-tile-desc">Réservations à venir</span>
+                </a>
+            </div>
+            <a t-if="home['features']['shop']" class="hik-mp-row hik-mp-row-card" href="/shop">
+                <i class="fa fa-ticket" aria-hidden="true"/>
+                <span>Acheter un pass ou des crédits</span>
+                <i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/>
+            </a>
+        </section>
+
+        <!-- 2. Prochaine réservation -->
+        <section t-if="home['logged'] and home['features']['reservations']" class="hik-mp-section">
+            <h2 class="hik-mp-subtitle">Prochaine réservation</h2>
+            <t t-if="home['next_booking']">
+                <t t-set="nb" t-value="home['next_booking']"/>
+                <div class="hik-mp-card">
+                    <div class="hik-mp-card-kicker" t-esc="'Fitness' if nb['kind'] == 'fitness' else 'Cours collectif'"/>
+                    <div class="hik-mp-card-title" t-esc="nb['title']"/>
+                    <div class="hik-mp-muted"><t t-esc="nb['date_txt']"/> · <t t-esc="nb['time_txt']"/><t t-if="nb['end_txt']"> – <t t-esc="nb['end_txt']"/></t></div>
+                    <span class="hik-mp-badge hik-mp-badge-ok">Confirmée</span>
+                    <a class="hik-mp-link" t-att-href="nb['url']">Voir les détails</a>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="hik-mp-card">
+                    <div class="hik-mp-card-title">Aucune réservation à venir</div>
+                    <a class="btn btn-primary hik-mp-btn hik-mp-btn-block" href="/hik-mobile/book">Réserver une séance</a>
+                </div>
+            </t>
+        </section>
+
+        <!-- 3. Abonnement et crédits : secondaires, formulés pour la lecture -->
+        <section t-if="home['logged'] and (home['features']['subscriptions'] or home['credits'] is not None)" class="hik-mp-section">
+            <h2 class="hik-mp-subtitle">Mes abonnements et crédits</h2>
+            <div class="hik-mp-list">
+                <t t-if="home['features']['subscriptions']">
+                    <t t-set="sub" t-value="home['subscription']"/>
+                    <div class="hik-mp-row hik-mp-row-info" t-if="sub and sub['state'] in ('active', 'paused')">
+                        <div class="hik-mp-row-main">
+                            <div class="hik-mp-row-title" t-esc="sub['name']"/>
+                            <div class="hik-mp-muted">
+                                <t t-if="sub['state'] == 'paused'">En pause</t>
+                                <t t-else="">Actif</t>
+                                <t t-if="sub['next_txt']"> · prochaine échéance <t t-esc="sub['next_txt']"/></t>
+                                <t t-if="sub['end_txt']"> · valable jusqu'au <t t-esc="sub['end_txt']"/></t>
+                            </div>
+                        </div>
+                        <a class="hik-mp-link" href="/my/subscriptions">Détails</a>
+                    </div>
+                    <div class="hik-mp-row hik-mp-row-info" t-elif="sub and sub['state'] == 'expired'">
+                        <div class="hik-mp-row-main">
+                            <div class="hik-mp-row-title" t-esc="sub['name']"/>
+                            <div class="hik-mp-muted">Abonnement expiré</div>
+                        </div>
+                        <a class="hik-mp-link" t-if="home['features']['shop']" href="/shop">Renouveler</a>
+                    </div>
+                    <div class="hik-mp-row hik-mp-row-info" t-else="">
+                        <div class="hik-mp-row-main">
+                            <div class="hik-mp-row-title">Aucun abonnement en cours</div>
+                        </div>
+                        <a class="hik-mp-link" t-if="home['features']['shop']" href="/shop">Découvrir</a>
+                    </div>
+                </t>
+                <div class="hik-mp-row hik-mp-row-info" t-if="home['credits'] is not None">
+                    <div class="hik-mp-row-main">
+                        <div class="hik-mp-row-title" t-esc="home['credits']['label']"/>
+                        <div class="hik-mp-muted" t-if="home['credits']['expiration_txt']">Valables jusqu'au <t t-esc="home['credits']['expiration_txt']"/></div>
+                    </div>
+                    <a class="hik-mp-link" t-if="home['features']['shop']" href="/shop">Acheter</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visiteur : découverte de l'offre et accès au contact -->
+        <section t-if="not home['logged']" class="hik-mp-section">
+            <h2 class="hik-mp-subtitle">Découvrir</h2>
+            <div class="hik-mp-list">
+                <a t-if="home['features']['shop']" class="hik-mp-row" href="/shop">
+                    <i class="fa fa-ticket" aria-hidden="true"/><span>Abonnements et pass</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                <a t-if="home['features']['courses']" class="hik-mp-row" href="/hik-mobile/book?tab=courses">
+                    <i class="fa fa-users" aria-hidden="true"/><span>Cours collectifs</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                <a t-if="home['features']['fitness']" class="hik-mp-row" href="/appointment">
+                    <i class="fa fa-calendar-plus-o" aria-hidden="true"/><span>Disponibilités Fitness</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                <a class="hik-mp-row" href="/contactus">
+                    <i class="fa fa-envelope-o" aria-hidden="true"/><span>Nous contacter</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+            </div>
+        </section>
+    </template>
+
+    <!-- Pages of the mobile app -->
+    <template id="page_home" name="Hik Mobile: home page">
+        <t t-call="website.layout">
+            <div id="wrap" class="hik-mp-app hik-mp-page">
+                <t t-call="hik_gym_mobile_portal.home_content"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Réserver : sélecteur Fitness / Cours, séances de cours regroupées par date -->
+    <template id="page_book" name="Hik Mobile: book">
+        <t t-call="website.layout">
+            <div id="wrap" class="hik-mp-app hik-mp-page">
+                <h1 class="hik-mp-title">Réserver</h1>
+                <div t-if="features['fitness'] and features['courses']" class="hik-mp-segments" role="tablist">
+                    <a t-attf-class="hik-mp-seg#{' is-active' if tab == 'fitness' else ''}" href="/hik-mobile/book?tab=fitness"
+                       role="tab" t-att-aria-selected="'true' if tab == 'fitness' else 'false'">Fitness</a>
+                    <a t-attf-class="hik-mp-seg#{' is-active' if tab == 'courses' else ''}" href="/hik-mobile/book?tab=courses"
+                       role="tab" t-att-aria-selected="'true' if tab == 'courses' else 'false'">Cours collectifs</a>
+                </div>
+
+                <t t-if="tab == 'fitness' and features['fitness']">
+                    <section class="hik-mp-card">
+                        <div class="hik-mp-card-kicker">Fitness</div>
+                        <div class="hik-mp-card-title">Choisissez une date et un créneau</div>
+                        <p class="hik-mp-muted">Les créneaux disponibles s'affichent dans la réservation Fitness.</p>
+                        <a class="btn btn-primary hik-mp-btn hik-mp-btn-block" href="/appointment">Voir les créneaux</a>
+                    </section>
+                </t>
+
+                <t t-if="tab == 'courses' and features['courses']">
+                    <p t-if="not sessions" class="hik-mp-muted">Aucune séance de cours n'est prévue pour le moment.</p>
+                    <t t-foreach="sessions" t-as="group">
+                        <h2 class="hik-mp-subtitle" t-esc="group['day']"/>
+                        <div class="hik-mp-list">
+                            <t t-foreach="group['items']" t-as="session">
+                                <div class="hik-mp-row hik-mp-row-session">
+                                    <div class="hik-mp-row-main">
+                                        <div class="hik-mp-muted">
+                                            <t t-esc="session['time_txt']"/><t t-if="session['end_txt']"> – <t t-esc="session['end_txt']"/></t>
+                                        </div>
+                                        <div class="hik-mp-row-title" t-esc="session['title']"/>
+                                        <div class="hik-mp-muted" t-if="session['coach']">Coach : <t t-esc="session['coach']"/></div>
+                                        <div class="hik-mp-muted" t-if="session['seats_txt']" t-esc="session['seats_txt']"/>
+                                    </div>
+                                    <span t-if="session['status'] == 'registered'" class="hik-mp-badge hik-mp-badge-ok">Inscrit</span>
+                                    <span t-elif="session['status'] == 'full'" class="hik-mp-badge hik-mp-badge-muted">Complet</span>
+                                    <a t-else="" class="btn btn-primary hik-mp-btn hik-mp-btn-small" t-att-href="session['url']">Réserver</a>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    <a t-if="logged" class="hik-mp-link" href="/hik-mobile/reservations">Voir mes séances</a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Mes séances -->
+    <template id="page_reservations" name="Hik Mobile: my sessions">
+        <t t-call="website.layout">
+            <div id="wrap" class="hik-mp-app hik-mp-page">
+                <h1 class="hik-mp-title">Mes séances</h1>
+                <div class="hik-mp-segments" role="tablist">
+                    <a t-attf-class="hik-mp-seg#{' is-active' if upcoming else ''}" href="/hik-mobile/reservations">À venir</a>
+                    <a t-attf-class="hik-mp-seg#{' is-active' if not upcoming else ''}" href="/hik-mobile/reservations?tab=past">Passées</a>
+                </div>
+                <p t-if="not bookings" class="hik-mp-muted">
+                    Aucune séance <t t-if="upcoming">à venir</t><t t-else="">passée</t>.
+                </p>
+                <a t-if="not bookings and upcoming and features['reservations']" class="btn btn-primary hik-mp-btn hik-mp-btn-block" href="/hik-mobile/book">Réserver une séance</a>
+                <t t-foreach="bookings" t-as="booking">
+                    <section class="hik-mp-card">
+                        <div class="hik-mp-card-kicker" t-esc="'Fitness' if booking['kind'] == 'fitness' else 'Cours collectif'"/>
+                        <div class="hik-mp-card-title" t-esc="booking['title']"/>
+                        <div class="hik-mp-muted"><t t-esc="booking['date_txt']"/> · <t t-esc="booking['time_txt']"/><t t-if="booking['end_txt']"> – <t t-esc="booking['end_txt']"/></t></div>
+                        <div class="hik-mp-muted" t-if="booking['coach']">Coach : <t t-esc="booking['coach']"/></div>
+                        <span t-if="booking['cancelled']" class="hik-mp-badge hik-mp-badge-muted">Annulée</span>
+                        <span t-else="" class="hik-mp-badge hik-mp-badge-ok">Confirmée</span>
+                        <a class="hik-mp-link" t-att-href="booking['url']">Détails</a>
+                    </section>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Mon accès : la page QR existante reste la seule à afficher un QR -->
+    <template id="page_access" name="Hik Mobile: my access">
+        <t t-call="website.layout">
+            <div id="wrap" class="hik-mp-app hik-mp-page">
+                <h1 class="hik-mp-title">Mon accès</h1>
+                <section t-if="features['access'] and logged" class="hik-mp-card hik-mp-card-accent">
+                    <i class="fa fa-qrcode hik-mp-hero-icon" aria-hidden="true"/>
+                    <p class="hik-mp-muted">
+                        Votre accès est affiché par la page sécurisée de votre espace. Il n'est jamais
+                        mis en cache ni partagé.
+                    </p>
+                    <a class="btn btn-primary hik-mp-btn hik-mp-btn-block" href="/my/access-qr">Afficher mon QR code</a>
+                </section>
+                <section t-else="" class="hik-mp-card">
+                    <p class="hik-mp-muted">Aucun accès personnel n'est disponible pour le moment.</p>
+                    <a class="hik-mp-link" href="/contactus">Contacter le centre</a>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Mon compte : rubriques regroupées, coordonnées du centre, site classique, déconnexion -->
+    <template id="page_account" name="Hik Mobile: my account">
+        <t t-call="website.layout">
+            <div id="wrap" class="hik-mp-app hik-mp-page">
+                <h1 class="hik-mp-title">Mon compte</h1>
+
+                <h2 class="hik-mp-subtitle">Mes réservations</h2>
+                <div class="hik-mp-list">
+                    <a t-if="features['reservations']" class="hik-mp-row" href="/hik-mobile/reservations">
+                        <i class="fa fa-calendar-check-o" aria-hidden="true"/><span>Mes séances</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                    <a t-if="features['courses']" class="hik-mp-row" href="/my/courses">
+                        <i class="fa fa-users" aria-hidden="true"/><span>Mes cours</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                    <a t-if="features['reservations']" class="hik-mp-row" href="/hik-mobile/book">
+                        <i class="fa fa-calendar-plus-o" aria-hidden="true"/><span>Réserver</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                </div>
+
+                <h2 class="hik-mp-subtitle">Abonnements et achats</h2>
+                <div class="hik-mp-list">
+                    <a t-if="features['subscriptions']" class="hik-mp-row" href="/my/subscriptions">
+                        <i class="fa fa-refresh" aria-hidden="true"/><span>Mes abonnements</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                    <a t-if="features['shop']" class="hik-mp-row" href="/shop">
+                        <i class="fa fa-ticket" aria-hidden="true"/><span>Acheter un pass ou des crédits</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                    <a t-if="features['shop']" class="hik-mp-row" href="/my/orders">
+                        <i class="fa fa-shopping-bag" aria-hidden="true"/><span>Mes commandes</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                    <a t-if="features['invoices']" class="hik-mp-row" href="/my/invoices">
+                        <i class="fa fa-file-text-o" aria-hidden="true"/><span>Mes factures</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                </div>
+
+                <h2 class="hik-mp-subtitle">Mon profil</h2>
+                <div class="hik-mp-list">
+                    <a class="hik-mp-row" href="/my/account">
+                        <i class="fa fa-id-card-o" aria-hidden="true"/><span>Mes informations personnelles</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                </div>
+
+                <h2 class="hik-mp-subtitle">Le centre</h2>
+                <div class="hik-mp-card">
+                    <div class="hik-mp-card-title" t-esc="company.name"/>
+                    <div class="hik-mp-muted" t-if="contact.contact_address" t-esc="contact.contact_address"/>
+                    <div class="hik-mp-muted" t-if="contact.phone"><a t-attf-href="tel:#{contact.phone}" t-esc="contact.phone"/></div>
+                    <div class="hik-mp-muted" t-if="contact.email"><a t-attf-href="mailto:#{contact.email}" t-esc="contact.email"/></div>
+                </div>
+                <div class="hik-mp-list">
+                    <a class="hik-mp-row" href="/contactus">
+                        <i class="fa fa-envelope-o" aria-hidden="true"/><span>Contacter le centre</span><i class="fa fa-chevron-right hik-mp-chev" aria-hidden="true"/></a>
+                </div>
+
+                <h2 class="hik-mp-subtitle">Session</h2>
+                <div class="hik-mp-list">
+                    <a class="hik-mp-row hik-mp-row-danger" href="/web/session/logout?redirect=/hik-mobile">
+                        <i class="fa fa-sign-out" aria-hidden="true"/><span>Se déconnecter</span></a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
