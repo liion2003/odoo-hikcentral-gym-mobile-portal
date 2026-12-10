@@ -132,6 +132,9 @@ class TestMobilePortalFeatures(TransactionCase):
         self.assertEqual(features["reservations"], features["fitness"] or features["courses"])
 
     def test_fitness_presentation_setting_hides_fitness_entries(self):
+        # The portal is switched on explicitly: the live DEV website may be disabled, and a disabled
+        # layout has no features (by design), which is not what this test checks.
+        self.website.hik_mp_enabled = True
         self.website.hik_mp_show_fitness = False
         self.assertFalse(self.website._hik_mp_features()["fitness"])
         self.assertFalse(self.website._hik_mp_home_values()["features"]["fitness"])

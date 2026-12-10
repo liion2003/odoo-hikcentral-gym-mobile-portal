@@ -13,8 +13,8 @@
                 <p class="hik-mp-muted">Que souhaitez-vous faire aujourd'hui ?</p>
             </t>
             <t t-else="">
-                <h1 class="hik-mp-title">Bienvenue chez <t t-esc="home['website'].name"/></h1>
-                <p class="hik-mp-muted">Réservez vos séances et retrouvez votre accès en quelques touches.</p>
+                <h1 class="hik-mp-title" t-esc="home['title']"/>
+                <p class="hik-mp-muted" t-esc="home['intro']"/>
                 <div class="hik-mp-actions">
                     <a class="btn btn-primary hik-mp-btn" href="/web/login?redirect=/hik-mobile">Se connecter</a>
                     <a t-if="home['features']['signup']" class="btn btn-outline-primary hik-mp-btn"

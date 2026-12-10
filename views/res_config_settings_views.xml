@@ -18,6 +18,21 @@
                              help="Les écrans sont choisis par leur largeur, sans détection du navigateur. Sur ordinateur, le site classique reste affiché.">
                         <field name="hik_mp_devices" invisible="not hik_mp_enabled" required="hik_mp_enabled"/>
                     </setting>
+                    <setting id="hik_mp_appearance"
+                             string="Apparence"
+                             help="Clair : fond blanc, cartes gris très clair, texte sombre. Sombre : fond noir, cartes gris très foncé, texte blanc. Selon le thème du site : l'application reprend le fond, la couleur principale et les couleurs de texte du thème actif ; le contraste est ajusté automatiquement.">
+                        <field name="hik_mp_appearance" invisible="not hik_mp_enabled" required="hik_mp_enabled"/>
+                    </setting>
+                    <setting id="hik_mp_title"
+                             string="Titre d'accueil"
+                             help="Titre de l'accueil visiteur. Laissé vide : « Bienvenue chez » suivi du nom du site.">
+                        <field name="hik_mp_title" invisible="not hik_mp_enabled"/>
+                    </setting>
+                    <setting id="hik_mp_intro"
+                             string="Texte d'accueil"
+                             help="Court texte sous le titre de l'accueil visiteur. Laissé vide : un texte adapté aux fonctionnalités activées.">
+                        <field name="hik_mp_intro" invisible="not hik_mp_enabled" nolabel="1" colspan="2"/>
+                    </setting>
                     <setting id="hik_mp_show_fitness"
                              string="Réservations Fitness"
                              help="Désactivez cette option si le centre donne accès à la salle sans réservation. Le portail masque alors les réservations Fitness ; les règles de réservation et les droits d'accès ne changent pas.">

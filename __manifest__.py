@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Hik Gym Mobile Portal",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "summary": "Smartphone app-style navigation and dashboard on top of the Odoo website",
     "description": (
         "Generic mobile presentation layer for gym websites: bottom navigation, visitor home, "
@@ -25,6 +25,11 @@
     "assets": {
         "web.assets_frontend": [
             "hik_gym_mobile_portal/static/src/scss/mobile_portal.scss",
+        ],
+        # Minimal bundle: loaded deferred in the head, before the lazy bundle. The palette must be
+        # applied before the first measure; web.assets_frontend_lazy only loads after the page.
+        "web.assets_frontend_minimal": [
+            "hik_gym_mobile_portal/static/src/js/mobile_portal_theme.js",
         ],
     },
     "installable": True,

@@ -8,7 +8,7 @@
     -->
     <template id="layout_mobile_portal" inherit_id="website.layout" name="Hik Mobile Portal: layout">
         <xpath expr="//html" position="before">
-            <t t-set="hik_mp" t-value="website._hik_mp_layout_state(request.httprequest.path, editable, request.httprequest.cookies.get('hik_mp_app'))"/>
+            <t t-set="hik_mp" t-value="website._hik_mp_layout_state(request.httprequest.path, editable, request.httprequest.cookies.get('hik_mp_app'), bool(request.env.context.get('hik_mp_home')))"/>
         </xpath>
 
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
